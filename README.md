@@ -3,9 +3,10 @@
 基于机器视觉的输电线路外破目标检测与三维空间测距一体化平台。
 
 
-<img width="1900" height="965" alt="屏幕截图 2026-07-13 150214" src="https://github.com/user-attachments/assets/6d4b40b7-de44-4a99-a87d-052c6e9670ce" />
-<img width="1882" height="965" alt="屏幕截图 2026-07-13 150146" src="https://github.com/user-attachments/assets/7136767f-026c-46cf-8633-5f4449e725eb" />
-<img width="1882" height="965" alt="屏幕截图 2026-07-13 150146" src="https://github.com/user-attachments/assets/8fb7734d-4a8d-46be-914d-becf6e233709" />
+<img width="1877" height="960" alt="屏幕截图 2026-07-13 150230" src="https://github.com/user-attachments/assets/cde3eeaa-1309-487e-9f1f-5198097d9a5b" />
+<img width="1900" height="965" alt="屏幕截图 2026-07-13 150214" src="https://github.com/user-attachments/assets/ed52379e-6743-46cd-973d-aa88b7adb0b1" />
+<img width="1882" height="965" alt="屏幕截图 2026-07-13 150146" src="https://github.com/user-attachments/assets/528bc94d-f5d1-40c3-8b47-83d4c25a61c1" />
+
 
 
 
