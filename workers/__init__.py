@@ -48,9 +48,12 @@ class LoadDepthWorker(QThread):
 
     def run(self):
         try:
-            self.engine.load_depth_model(self.model_path, self.encoder,
-                                         self.max_depth)
-            self.finished.emit(self.engine.depth_encoder, self.engine.device)
+            ok = self.engine.load_depth_model(self.model_path, self.encoder,
+                                              self.max_depth)
+            if ok:
+                self.finished.emit(self.engine.depth_encoder, self.engine.device)
+            else:
+                self.error.emit("深度模型加载失败，请检查 encoder 和权重文件是否匹配")
         except Exception as e:
             import traceback
             traceback.print_exc()
@@ -69,8 +72,11 @@ class LoadDeepLabWorker(QThread):
 
     def run(self):
         try:
-            self.engine.load_deeplab(self.model_path)
-            self.finished.emit()
+            ok = self.engine.load_deeplab(self.model_path)
+            if ok:
+                self.finished.emit()
+            else:
+                self.error.emit("DeepLab 模型加载失败，请检查权重文件")
         except Exception as e:
             import traceback
             traceback.print_exc()
@@ -144,7 +150,7 @@ class RangingWorker(QThread):
 
     def run(self):
         try:
-            # DeepLab 模式: 先分割输电线 → JSON
+            # 0) DeepLab 模式: 先分割输电线 → JSON
             if self.deeplab_mode and self.image_path:
                 self.progress.emit("DeepLab 检测输电线...")
                 output_dir = self.config.get('output_dir', 'distance_results')
@@ -152,11 +158,18 @@ class RangingWorker(QThread):
                 self.engine.run_deeplab_to_json(self.image_path, json_path)
                 self.engine.set_power_line_json(json_path)
 
-            self.progress.emit("执行米制深度估计...")
+            # 1) YOLO 检测
+            self.progress.emit("YOLO 检测中...")
+            if not self.engine._detections:
+                self.engine.run_detection()
+
+            # 2) 米制深度估计
+            self.progress.emit("米制深度估计...")
             if self.engine._depth_map is None:
                 self.engine.run_depth_estimation()
 
-            self.progress.emit("运行新算法三维测距...")
+            # 3) 三维测距
+            self.progress.emit("三维测距计算...")
             output_dir = self.config.pop('output_dir', 'distance_results')
             results = self.engine.run_ranging(
                 output_dir=output_dir,

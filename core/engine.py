@@ -33,6 +33,7 @@ class RangingEngine:
         self._power_line_json: str = None
         self._depth_map: np.ndarray = None
         self._detections: list = None
+        self._detect_image: np.ndarray = None
         # 相机内参（默认值，可在UI中修改）
         self._fx = 3714.81
         self._fy = 3714.81
@@ -102,7 +103,9 @@ class RangingEngine:
     def load_deeplab(self, model_path: str, num_classes: int = 2,
                      backbone: str = "convnextv2") -> bool:
         seg = DeepLabSegmentor()
-        if not seg.load_model(model_path, num_classes=num_classes, backbone=backbone):
+        if not seg.load_model(model_path, num_classes=num_classes,
+                              backbone=backbone,
+                              cuda=torch.cuda.is_available()):
             return False
         self._deeplab_segmentor = seg
         return True
@@ -170,7 +173,12 @@ class RangingEngine:
     # ========== 数据设置 ==========
 
     def set_image(self, image_path: str):
+        """切换图片时重置检测/深度/测距缓存"""
         self._image_path = image_path
+        self._depth_map = None
+        self._detections = None
+        self._detect_image = None
+        self._last_report = None
 
     def set_power_line_json(self, json_path: str):
         self._power_line_json = json_path
@@ -185,6 +193,7 @@ class RangingEngine:
             self._image_path, conf_threshold, class_filter
         )
         self._detections = detections
+        self._detect_image = annotated
         return annotated, detections
 
     def run_depth_estimation(self, save_npy_path: str = None) -> np.ndarray:

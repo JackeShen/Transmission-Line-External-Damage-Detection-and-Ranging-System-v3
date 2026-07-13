@@ -75,6 +75,14 @@ class ImageViewer(QLabel):
         colored = cv2.applyColorMap(d8, cv2.COLORMAP_INFERNO)
         self.show_cv(colored)
 
+    def clear(self):
+        """彻底清除——用1x1透明图覆盖再设占位文字"""
+        empty = QPixmap(self.size())
+        empty.fill(Qt.transparent)
+        self.setPixmap(empty)
+        self._set_placeholder()
+        self.repaint()
+
     def _scale_and_set(self, pixmap: QPixmap):
         size = self.size()
         if size.width() <= 0 or size.height() <= 0:
